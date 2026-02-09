@@ -30,7 +30,7 @@ func scan(strData string) []string {
 func removeStopWords(wordList []string) []string {
 	content, _ := os.ReadFile("../stop_words.txt")
 	stopWords := make(map[string]bool)
-	for _, w := range strings.Split(string(content), ",") {
+	for w := range strings.SplitSeq(string(content), ",") {
 		stopWords[w] = true
 	}
 	for c := 'a'; c <= 'z'; c++ {
@@ -77,8 +77,5 @@ func printAll(wordFreqs []wordFreq) {
 
 func main() {
 	result := sortFreqs(frequencies(removeStopWords(scan(filterCharsAndNormalize(readFile(os.Args[1]))))))
-	if len(result) > 25 {
-		result = result[:25]
-	}
-	printAll(result)
+	printAll(result[:min(25, len(result))])
 }

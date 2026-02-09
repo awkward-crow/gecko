@@ -8,10 +8,15 @@ import (
 	"unicode"
 )
 
+type wordFreq struct {
+	word string
+	freq int
+}
+
 // The shared mutable data
 var data []rune
 var words []string
-var wordFreqs [][2]interface{} // [word string, freq int]
+var wordFreqs []wordFreq
 
 func readFile(pathToFile string) {
 	content, _ := os.ReadFile(pathToFile)
@@ -36,7 +41,7 @@ func scan() {
 func removeStopWords() {
 	content, _ := os.ReadFile("../stop_words.txt")
 	stopWords := make(map[string]bool)
-	for _, w := range strings.Split(string(content), ",") {
+	for w := range strings.SplitSeq(string(content), ",") {
 		stopWords[w] = true
 	}
 	for c := 'a'; c <= 'z'; c++ {
@@ -56,21 +61,21 @@ func frequencies() {
 	for _, w := range words {
 		found := false
 		for i := range wordFreqs {
-			if wordFreqs[i][0] == w {
-				wordFreqs[i][1] = wordFreqs[i][1].(int) + 1
+			if wordFreqs[i].word == w {
+				wordFreqs[i].freq++
 				found = true
 				break
 			}
 		}
 		if !found {
-			wordFreqs = append(wordFreqs, [2]interface{}{w, 1})
+			wordFreqs = append(wordFreqs, wordFreq{w, 1})
 		}
 	}
 }
 
 func sortFreqs() {
 	sort.Slice(wordFreqs, func(i, j int) bool {
-		return wordFreqs[i][1].(int) > wordFreqs[j][1].(int)
+		return wordFreqs[i].freq > wordFreqs[j].freq
 	})
 }
 
@@ -82,11 +87,7 @@ func main() {
 	frequencies()
 	sortFreqs()
 
-	limit := 25
-	if len(wordFreqs) < limit {
-		limit = len(wordFreqs)
-	}
-	for i := 0; i < limit; i++ {
-		fmt.Println(wordFreqs[i][0], "-", wordFreqs[i][1])
+	for i := range min(25, len(wordFreqs)) {
+		fmt.Println(wordFreqs[i].word, "-", wordFreqs[i].freq)
 	}
 }

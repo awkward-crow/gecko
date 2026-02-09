@@ -19,7 +19,7 @@ func main() {
 	// the list of stop words
 	stopWords := make(map[string]bool)
 	data, _ := os.ReadFile("../stop_words.txt")
-	for _, w := range strings.Split(string(data), ",") {
+	for w := range strings.SplitSeq(string(data), ",") {
 		stopWords[w] = true
 	}
 	for c := 'a'; c <= 'z'; c++ {
@@ -77,11 +77,7 @@ func main() {
 	file.Close()
 
 	// Print top 25
-	limit := 25
-	if len(wordFreqs) < limit {
-		limit = len(wordFreqs)
-	}
-	for i := 0; i < limit; i++ {
+	for i := range min(25, len(wordFreqs)) {
 		fmt.Println(wordFreqs[i].word, "-", wordFreqs[i].freq)
 	}
 }
