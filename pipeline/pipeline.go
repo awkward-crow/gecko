@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"os"
-	"regexp"
 	"sort"
 	"strings"
 )
@@ -19,8 +18,23 @@ func readFile(pathToFile string) string {
 }
 
 func filterCharsAndNormalize(strData string) string {
-	pattern := regexp.MustCompile(`[\W_]+`)
-	return strings.ToLower(pattern.ReplaceAllString(strData, " "))
+	var b strings.Builder
+	b.Grow(len(strData))
+	prevSpace := false
+	for i := 0; i < len(strData); i++ {
+		c := strData[i]
+		if c >= 'A' && c <= 'Z' {
+			b.WriteByte(c + 32)
+			prevSpace = false
+		} else if (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') {
+			b.WriteByte(c)
+			prevSpace = false
+		} else if !prevSpace {
+			b.WriteByte(' ')
+			prevSpace = true
+		}
+	}
+	return b.String()
 }
 
 func scan(strData string) []string {
